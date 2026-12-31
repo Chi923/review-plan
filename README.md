@@ -4,6 +4,7 @@
 
 - **正式地址：https://fuxi-plan.vercel.app**
 - 备用地址：https://review-plan-ivory.vercel.app
+- 源码仓库：https://github.com/Chi923/review-plan
 
 ## 文件
 
