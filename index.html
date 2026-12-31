@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>期末复习计划小助手</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+  :root{
+    --bg:#f6f3ec;
+    --card:#ffffff;
+    --ink:#22302b;
+    --ink-2:#5d6b66;
+    --line:#e4ded2;
+    --accent:#2f7a5e;
+    --accent-soft:#e6f1ec;
+    --warn:#c2703a;
+    --warn-soft:#fbeee4;
+    --danger:#b4472f;
+    --shadow:0 6px 18px rgba(38,52,46,.07);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:15px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:28px 20px 56px;}
+
+  /* ===== 顶部标题区 ===== */
+  .top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px;}
+  .brand{display:flex;align-items:center;gap:12px;}
+  .logo{
+    width:44px;height:44px;border-radius:12px;background:var(--accent);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;
+    box-shadow:0 4px 10px rgba(47,122,94,.25);
+  }
+  h1{font-size:22px;margin:0;letter-spacing:.5px;}
+  .sub{color:var(--ink-2);font-size:13px;margin-top:2px;}
+
+  /* ===== 统计区 ===== */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);}
+  .stat .k{font-size:13px;color:var(--ink-2);}
+  .stat .v{font-size:24px;font-weight:700;margin-top:2px;}
+  .stat .v small{font-size:13px;font-weight:400;color:var(--ink-2);margin-left:3px;}
+  .bar{height:6px;border-radius:6px;background:#eee9dd;overflow:hidden;margin-top:10px;}
+  .bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:6px;transition:width .35s ease;}
+
+  /* ===== 主区域两栏 ===== */
+  .main{display:grid;grid-template-columns:330px 1fr;gap:20px;align-items:start;}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);}
+  .panel-hd{padding:16px 18px 12px;border-bottom:1px dashed var(--line);}
+  .panel-hd h2{margin:0;font-size:16px;}
+  .panel-hd p{margin:4px 0 0;font-size:12px;color:var(--ink-2);}
+
+  /* 表单 */
+  form{padding:16px 18px 20px;}
+  .field{margin-bottom:14px;}
+  label{display:block;font-size:13px;color:var(--ink-2);margin-bottom:6px;font-weight:500;}
+  label em{color:var(--danger);font-style:normal;margin-left:2px;}
+  input,select{
+    width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;
+    font-family:inherit;font-size:14px;color:var(--ink);background:#fdfcf9;outline:none;
+    transition:border-color .2s,box-shadow .2s;
+  }
+  input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,122,94,.12);}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .hint{font-size:12px;color:var(--ink-2);margin-top:6px;}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    border:1px solid transparent;border-radius:9px;padding:10px 14px;font-family:inherit;
+    font-size:14px;font-weight:500;cursor:pointer;transition:transform .12s,background .2s,color .2s;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn-main{background:var(--accent);color:#fff;width:100%;box-shadow:0 4px 10px rgba(47,122,94,.22);}
+  .btn-main:hover{background:#27674f;}
+  .btn-ghost{background:#fff;border-color:var(--line);color:var(--ink-2);}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+
+  /* 列表区 */
+  .list-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px dashed var(--line);flex-wrap:wrap;}
+  .tabs{display:flex;gap:6px;background:#f2eee4;border-radius:10px;padding:4px;}
+  .tab{border:none;background:transparent;font-family:inherit;font-size:13px;color:var(--ink-2);
+    padding:6px 12px;border-radius:7px;cursor:pointer;}
+  .tab.on{background:#fff;color:var(--accent);font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  .tab span{font-size:12px;opacity:.7;margin-left:2px;}
+
+  ul.tasks{list-style:none;margin:0;padding:8px 12px 14px;max-height:620px;overflow:auto;}
+  .task{
+    display:flex;gap:12px;align-items:flex-start;
+    padding:13px 12px;border-radius:12px;border:1px solid transparent;transition:background .2s,border-color .2s;
+  }
+  .task:hover{background:#fdfbf6;border-color:var(--line);}
+  .task+.task{margin-top:2px;}
+  .check{
+    flex:0 0 auto;width:20px;height:20px;margin-top:2px;border-radius:6px;border:1.5px solid #c8c2b4;
+    background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;
+    color:#fff;font-size:12px;line-height:1;
+  }
+  .task.done .check{background:var(--accent);border-color:var(--accent);}
+  .task-body{flex:1;min-width:0;}
+  .task-title{font-size:14.5px;font-weight:500;word-break:break-word;}
+  .task.done .task-title{color:#9aa5a0;text-decoration:line-through;}
+  .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;font-size:12px;color:var(--ink-2);}
+  .tag{background:#f3f0e8;border-radius:6px;padding:2px 7px;white-space:nowrap;}
+  .tag.subject{background:var(--accent-soft);color:#25674f;}
+  .tag.p-high{background:var(--warn-soft);color:var(--warn);}
+  .tag.p-low{background:#eef1f4;color:#5d6b66;}
+  .tag.over{background:#fbe6e0;color:var(--danger);}
+  .del{
+    flex:0 0 auto;border:none;background:transparent;color:#b9c0bb;cursor:pointer;
+    font-size:13px;padding:4px 6px;border-radius:6px;font-family:inherit;
+  }
+  .del:hover{color:var(--danger);background:#fbeee9;}
+
+  .empty{padding:54px 20px;text-align:center;color:var(--ink-2);}
+  .empty .ico{font-size:34px;opacity:.5;}
+  .empty p{margin:8px 0 0;font-size:13px;}
+
+  .list-ft{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 18px 14px;border-top:1px dashed var(--line);flex-wrap:wrap;}
+  .list-ft .tip{font-size:12px;color:var(--ink-2);}
+
+  /* 提示条 */
+  #toast{
+    position:fixed;left:50%;top:22px;transform:translate(-50%,-16px);
+    background:#22302b;color:#fff;padding:10px 18px;border-radius:10px;font-size:13.5px;
+    box-shadow:0 8px 20px rgba(0,0,0,.18);opacity:0;pointer-events:none;
+    transition:opacity .22s,transform .22s;z-index:99;max-width:80vw;
+  }
+  #toast.show{opacity:1;transform:translate(-50%,0);}
+  #toast.err{background:#9c3a26;}
+
+  .foot{text-align:center;color:#a4aa9f;font-size:12px;margin-top:26px;}
+
+  @media (max-width:860px){
+    .main{grid-template-columns:1fr;}
+    .stats{grid-template-columns:1fr 1fr;}
+    ul.tasks{max-height:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ===== 顶部标题 ===== -->
+  <div class="top">
+    <div class="brand">
+      <div class="logo">复</div>
+      <div>
+        <h1>期末复习计划小助手</h1>
+        <div class="sub">把要复习的内容排好，做完一项勾一项</div>
+      </div>
+    </div>
+    <div class="sub" id="today">今天</div>
+  </div>
+
+  <!-- ===== 统计区 ===== -->
+  <div class="stats">
+    <div class="stat">
+      <div class="k">待完成</div>
+      <div class="v" id="s-todo">0 <small>项</small></div>
+    </div>
+    <div class="stat">
+      <div class="k">已完成</div>
+      <div class="v" id="s-done">0 <small>项</small></div>
+    </div>
+    <div class="stat">
+      <div class="k">计划总时长</div>
+      <div class="v" id="s-min">0 <small>分钟</small></div>
+    </div>
+    <div class="stat">
+      <div class="k">完成进度</div>
+      <div class="v" id="s-pct">0%</div>
+      <div class="bar"><i id="bar"></i></div>
+    </div>
+  </div>
+
+  <div class="main">
+    <!-- ===== 添加任务 ===== -->
+    <section class="panel">
+      <div class="panel-hd">
+        <h2>添加复习任务</h2>
+        <p>填好下面的内容，点“添加任务”</p>
+      </div>
+      <form id="form" autocomplete="off" novalidate>
+        <div class="field">
+          <label for="subject">科目 <em>*</em></label>
+          <input id="subject" list="subjects" placeholder="例如：高等数学">
+          <datalist id="subjects">
+            <option value="高等数学"></option>
+            <option value="大学英语"></option>
+            <option value="数据结构"></option>
+            <option value="软件工程"></option>
+            <option value="低代码开发实践"></option>
+          </datalist>
+        </div>
+        <div class="field">
+          <label for="task">复习内容 <em>*</em></label>
+          <input id="task" placeholder="例如：第七章 定积分应用 习题">
+        </div>
+        <div class="field">
+          <label for="date">计划日期 <em>*</em></label>
+          <input id="date" type="date">
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label for="min">预计时长（分钟）</label>
+            <input id="min" type="number" min="1" max="600" step="1" value="45">
+          </div>
+          <div class="field">
+            <label for="prio">优先级</label>
+            <select id="prio">
+              <option value="高">高</option>
+              <option value="中" selected>中</option>
+              <option value="低">低</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-main" type="submit">＋ 添加任务</button>
+        <div class="hint">数据保存在本机浏览器里，关闭页面后再打开仍然存在。</div>
+      </form>
+    </section>
+
+    <!-- ===== 任务列表 ===== -->
+    <section class="panel">
+      <div class="list-hd">
+        <div class="tabs" id="tabs">
+          <button class="tab on" data-f="all">全部<span id="c-all"></span></button>
+          <button class="tab" data-f="todo">待完成<span id="c-todo"></span></button>
+          <button class="tab" data-f="done">已完成<span id="c-done"></span></button>
+        </div>
+        <button class="btn btn-ghost" id="clearDone" type="button">清空已完成</button>
+      </div>
+      <ul class="tasks" id="list"></ul>
+      <div class="empty" id="empty" style="display:none">
+        <div class="ico">📋</div>
+        <p id="emptyText">还没有任务，先在左边添加一项吧</p>
+      </div>
+      <div class="list-ft">
+        <div class="tip">勾选左侧方框表示已完成，任务按计划日期排序</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="foot">低代码开发实践 · 结项作品（数据仅保存在本机）</div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ===== 数据 ===== */
+var KEY = 'review-plan-v1';
+var state = { items: [], filter: 'all' };
+
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    state.items = raw ? JSON.parse(raw) : [];
+    if(!Array.isArray(state.items)) state.items = [];
+  }catch(e){ state.items = []; }
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state.items)); }catch(e){}
+}
+
+/* ===== 小工具 ===== */
+function todayStr(){
+  var d = new Date();
+  var m = ('0'+(d.getMonth()+1)).slice(-2);
+  var day = ('0'+d.getDate()).slice(-2);
+  return d.getFullYear()+'-'+m+'-'+day;
+}
+function cnDate(s){
+  var p = s.split('-');
+  return p[1]+'月'+parseInt(p[2],10)+'日';
+}
+function diffDays(s){
+  var a = new Date(s+'T00:00:00'), b = new Date(todayStr()+'T00:00:00');
+  return Math.round((a-b)/86400000);
+}
+function dayTag(s){
+  var d = diffDays(s);
+  if(d === 0) return {text:'今天', cls:'over'};
+  if(d === 1) return {text:'明天', cls:'p-high'};
+  if(d > 1) return {text:'还有'+d+'天', cls:''};
+  return {text:'已逾期'+Math.abs(d)+'天', cls:'over'};
+}
+function toast(msg, isErr){
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show' + (isErr?' err':'');
+  clearTimeout(t._tm);
+  t._tm = setTimeout(function(){ t.className=''; }, 2200);
+}
+
+/* ===== 渲染 ===== */
+function render(){
+  var total = state.items.length;
+  var done = state.items.filter(function(x){ return x.done; }).length;
+  var todo = total - done;
+  var mins = state.items.reduce(function(a,b){ return a + (b.min||0); }, 0);
+  var pct = total ? Math.round(done/total*100) : 0;
+
+  document.getElementById('s-todo').innerHTML = todo + ' <small>项</small>';
+  document.getElementById('s-done').innerHTML = done + ' <small>项</small>';
+  document.getElementById('s-min').innerHTML  = mins + ' <small>分钟</small>';
+  document.getElementById('s-pct').textContent = pct + '%';
+  document.getElementById('bar').style.width = pct + '%';
+  document.getElementById('c-all').textContent  = total ? '('+total+')' : '';
+  document.getElementById('c-todo').textContent = todo ? '('+todo+')' : '';
+  document.getElementById('c-done').textContent = done ? '('+done+')' : '';
+
+  var show = state.items.filter(function(x){
+    if(state.filter === 'todo') return !x.done;
+    if(state.filter === 'done') return x.done;
+    return true;
+  });
+
+  show.sort(function(a,b){
+    if(a.done !== b.done) return a.done ? 1 : -1;
+    if(a.date !== b.date) return a.date < b.date ? -1 : 1;
+    var w = {'高':0,'中':1,'低':2};
+    return (w[a.prio]||1) - (w[b.prio]||1);
+  });
+
+  var list = document.getElementById('list');
+  list.innerHTML = show.map(function(t){
+    var dt = dayTag(t.date);
+    return '<li class="task'+(t.done?' done':'')+'" data-id="'+t.id+'">'
+      + '<div class="check" title="标记完成">'+(t.done?'✓':'')+'</div>'
+      + '<div class="task-body">'
+      +   '<div class="task-title">'+esc(t.task)+'</div>'
+      +   '<div class="meta">'
+      +     '<span class="tag subject">'+esc(t.subject)+'</span>'
+      +     '<span class="tag">'+cnDate(t.date)+'</span>'
+      +     '<span class="tag '+dt.cls+'">'+dt.text+'</span>'
+      +     '<span class="tag">'+t.min+' 分钟</span>'
+      +     '<span class="tag '+(t.prio==='高'?'p-high':(t.prio==='低'?'p-low':''))+'">优先级：'+t.prio+'</span>'
+      +   '</div>'
+      + '</div>'
+      + '<button class="del" type="button" title="删除">删除</button>'
+      + '</li>';
+  }).join('');
+
+  var empty = document.getElementById('empty');
+  if(show.length === 0){
+    empty.style.display = 'block';
+    document.getElementById('emptyText').textContent =
+      state.filter === 'todo' ? '没有待完成的任务，都做完了' :
+      state.filter === 'done' ? '还没有已完成的任务' : '还没有任务，先在左边添加一项吧';
+  }else{
+    empty.style.display = 'none';
+  }
+}
+function esc(s){
+  return String(s).replace(/[&<>"]/g, function(c){
+    return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c];
+  });
+}
+
+/* ===== 交互 ===== */
+document.getElementById('form').addEventListener('submit', function(e){
+  e.preventDefault();
+  var subject = document.getElementById('subject').value.trim();
+  var task    = document.getElementById('task').value.trim();
+  var date    = document.getElementById('date').value;
+  var min     = parseInt(document.getElementById('min').value, 10);
+  var prio    = document.getElementById('prio').value;
+
+  if(!subject){ toast('请先填写科目', true); return; }
+  if(!task){ toast('请填写复习内容后再添加', true); return; }
+  if(!date){ toast('请选择计划日期', true); return; }
+  if(isNaN(min) || min < 1 || min > 600){ toast('预计时长请填 1～600 之间的分钟数', true); return; }
+
+  state.items.push({
+    id: Date.now() + '' + Math.floor(Math.random()*1000),
+    subject: subject,
+    task: task,
+    date: date,
+    min: min,
+    prio: prio,
+    done: false
+  });
+  save(); render();
+
+  document.getElementById('task').value = '';
+  document.getElementById('min').value = 45;
+  document.getElementById('task').focus();
+  toast('已添加：' + subject + ' · ' + task);
+});
+
+document.getElementById('list').addEventListener('click', function(e){
+  var li = e.target.closest('.task');
+  if(!li) return;
+  var id = li.getAttribute('data-id');
+  var item = state.items.filter(function(x){ return x.id === id; })[0];
+  if(!item) return;
+
+  if(e.target.classList.contains('check')){
+    item.done = !item.done;
+    save(); render();
+    toast(item.done ? '已完成：' + item.task : '已改回未完成');
+  }
+  if(e.target.classList.contains('del')){
+    if(confirm('确定删除“' + item.task + '”吗？')){
+      state.items = state.items.filter(function(x){ return x.id !== id; });
+      save(); render();
+      toast('已删除');
+    }
+  }
+});
+
+document.getElementById('tabs').addEventListener('click', function(e){
+  var b = e.target.closest('.tab');
+  if(!b) return;
+  state.filter = b.getAttribute('data-f');
+  Array.prototype.forEach.call(this.querySelectorAll('.tab'), function(t){
+    t.classList.toggle('on', t === b);
+  });
+  render();
+});
+
+document.getElementById('clearDone').addEventListener('click', function(){
+  var n = state.items.filter(function(x){ return x.done; }).length;
+  if(n === 0){ toast('现在没有已完成的任务'); return; }
+  if(confirm('确定清空 ' + n + ' 项已完成的任务吗？')){
+    state.items = state.items.filter(function(x){ return !x.done; });
+    save(); render();
+    toast('已清空 ' + n + ' 项已完成任务');
+  }
+});
+
+/* ===== 启动 ===== */
+(function init(){
+  var d = new Date();
+  var wd = ['日','一','二','三','四','五','六'][d.getDay()];
+  document.getElementById('today').textContent =
+    d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 星期'+wd;
+  document.getElementById('date').value = todayStr();
+  load(); render();
+})();
+</script>
+</body>
+</html>
