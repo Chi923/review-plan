@@ -1,29 +1,36 @@
 # 期末复习计划小助手 · 静态站点
 
-单文件网页应用，部署到 Vercel 即可获得公网访问地址（任何电脑、手机都能打开）。
+单文件网页应用，已部署到 Vercel，公网可访问地址（电脑、手机都能打开）：
+
+- **正式地址：https://fuxi-plan.vercel.app**
+- 备用地址：https://review-plan-ivory.vercel.app
 
 ## 文件
 
-- `index.html`：整站页面（HTML + CSS + JS 全部内联，无外部依赖）
+- `index.html`：整站页面（HTML + CSS + JS 全部内联，无外部依赖，数据存浏览器 localStorage）
 - `vercel.json`：Vercel 配置（去掉 .html 后缀访问、基础安全头）
 
-## 方式一：Vercel CLI（最快）
+## 部署信息
+
+- Vercel 项目名：`review-plan`，识别为静态站点（Static Site）
+- 本地目录已通过 `vercel link` 绑定该项目，改完文件直接重发即可
+
+## 更新网站（改完 index.html 后）
 
 ```bash
-npm i -g vercel        # 只需一次
 cd 网站部署
-vercel                 # 首次会要求登录，按提示在浏览器确认
-vercel --prod          # 发布到生产环境，返回 https://xxx.vercel.app
+vercel --prod --yes
 ```
+
+返回的 Production 地址即最新版本，几秒后 `https://fuxi-plan.vercel.app` 自动切到新版本。
+
+> 本机网络出口有代理，`curl https://fuxi-plan.vercel.app` 在本机会报 503，
+> 这是本机出口限制，不影响公网访问（已用第三方抓取服务验证返回 200）。
 
 ## 方式二：GitHub + Vercel（可持续更新）
 
 ```bash
 cd 网站部署
-git init
-git add .
-git commit -m "init: 期末复习计划小助手"
-git branch -M main
 git remote add origin https://github.com/<你的用户名>/review-plan.git
 git push -u origin main
 ```
